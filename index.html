@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ernährungstracker</title>
-<meta name="theme-color" content="#17875a">
+<meta name="theme-color" content="#14867a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -12,9 +12,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&display=swap">
 <style>
-:root{--bg:#f2f5f3;--card:#fff;--tx:#15232b;--mu:#66767e;--ac:#17875a;--ac2:#dcf1e6;--on:#fff;--te:#2a8c88;--bd:#dde4e2;--bar:#e4eae8;--wa:#c46a12;--mp:#3a78d8;--mc:#d29214;--mf:#d3487a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1620;--card:#16212d;--tx:#e8eff4;--mu:#8d9fae;--ac:#3ecf8e;--ac2:#173528;--on:#06251a;--te:#4cc0b6;--bd:#223142;--bar:#243446;--wa:#f0a050;--mp:#6aa5ff;--mc:#f2c14e;--mf:#ff7fa3;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e1620;--card:#16212d;--tx:#e8eff4;--mu:#8d9fae;--ac:#3ecf8e;--ac2:#173528;--on:#06251a;--te:#4cc0b6;--bd:#223142;--bar:#243446;--wa:#f0a050;--mp:#6aa5ff;--mc:#f2c14e;--mf:#ff7fa3;color-scheme:dark}
+:root{--bg:#f3f5f8;--card:#fff;--tx:#15232b;--mu:#66767e;--ac:#14867a;--ac2:#dcedf0;--on:#fff;--te:#2b7fa6;--bd:#dde3ea;--bar:#e4e9f0;--wa:#c46a12;--mp:#3a78d8;--mc:#d29214;--mf:#d3487a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1620;--card:#16212d;--tx:#e8eff4;--mu:#8d9fae;--ac:#3fcdb5;--ac2:#16353b;--on:#052622;--te:#5ab3da;--bd:#223142;--bar:#243446;--wa:#f0a050;--mp:#6aa5ff;--mc:#f2c14e;--mf:#ff7fa3;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1620;--card:#16212d;--tx:#e8eff4;--mu:#8d9fae;--ac:#3fcdb5;--ac2:#16353b;--on:#052622;--te:#5ab3da;--bd:#223142;--bar:#243446;--wa:#f0a050;--mp:#6aa5ff;--mc:#f2c14e;--mf:#ff7fa3;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -79,7 +79,7 @@ textarea{min-height:90px}
 .rc b{font-size:1rem}.rc small{font-size:.65rem;line-height:1}
 .rbig{display:flex;flex-direction:column;align-items:center;gap:3px;margin:0 0 6px}.rbig .rc .big{font-size:1.7rem}.rbig .rc small{font-size:.62rem}
 .mrow{display:flex;justify-content:space-around;gap:6px;margin-top:2px}
-.mm{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0}.mm span{font-size:.75rem;font-weight:600}.mm small{font-size:.68rem;line-height:1.1}.mm .rc b{font-size:.85rem}
+.mm{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0}.mm span{font-size:.75rem;font-weight:600}.mm small{font-size:.68rem;line-height:1.1}.mm .rc b{font-size:.95rem;font-weight:800}.mhr .mu{color:var(--tx);font-weight:700}.mms{font-weight:600}.rbig .rc .big{font-weight:800}
 .mhr{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;text-align:right}.mms{font-size:.7rem;color:var(--mu);white-space:nowrap}.mms b{font-weight:700}
 .mi{font-size:1.2rem}
 @keyframes grow{from{stroke-dasharray:0 1000}}
@@ -341,7 +341,7 @@ const comboKcal=c=>c.items.reduce((s,it)=>{const t=S.t.find(x=>x.id===it.t)||tpl
 
 /* ---------- Ansichten: Heute ---------- */
 const bar=(v,m,c,nw)=>`<div class="bar ${c||''}"><i class="${!nw&&m&&v>m?'over':''}" style="width:${m?Math.min(100,v/m*100):0}%"></i></div>`;
-const MI={b:'🌅',m:'☀️',a:'🌙',s:'🍎'},MC={b:'#f2b134',m:'#3ecf8e',a:'#8a8cf0',s:'#ff7fa3'};
+const MI={b:'🌅',m:'☀️',a:'🌙',s:'🍎'},MC={b:'#f2b134',m:'#4db6d6',a:'#8a8cf0',s:'#ff7fa3'};
 function ring(v,m,sz,sw,cls){const r=(sz-sw)/2,c=2*Math.PI*r,q=m?Math.min(2,v/m):0,p=Math.min(1,q),o=Math.max(0,q-1),h=sz/2,tf=`rotate(-90 ${h} ${h})`;return`<svg class="rs" viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="var(--bar)" stroke-width="${sw}"/><circle class="rf2 ${cls||''}" cx="${h}" cy="${h}" r="${r}" stroke-width="${sw}" stroke-linecap="${o?'butt':'round'}" stroke-dasharray="${(c*p).toFixed(1)} ${c.toFixed(1)}" transform="${tf}"/>${o?`<circle class="rf3 ${cls||''}" cx="${h}" cy="${h}" r="${r}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(c*o).toFixed(1)} ${c.toFixed(1)}" transform="${tf}"/>`:''}</svg>`}
 const hSeg=()=>`<div class="seg"><button class="${hv==='d'?'on':''}" data-a="hv" data-v="d">Tag</button><button class="${hv==='w'?'on':''}" data-a="hv" data-v="w">Woche</button></div>`;
 const dsel=()=>`<div style="display:flex;gap:6px;align-items:center"><input type="date" id="dp" value="${day}" aria-label="Datum wählen" style="width:auto;font-weight:600">${day!==iso(new Date())?'<button class="ib" style="width:auto;padding:0 10px" data-a="today">Heute</button>':''}</div>`;
@@ -408,7 +408,7 @@ function vTpl(){
  let h=stRow()+noteRow()+`<h2>Vorlagen</h2><p class="mu">Wiederkehrende Mahlzeiten einmal anlegen, dann mit einem Tipp eintragen.</p><button class="btn pri" data-a="newtpl">Neue Vorlage</button>`;
  if(S.c.length)h+=`<div class="sec">Kombis</div><div class="card" style="margin-top:6px">${S.c.map(c=>`<div class="row"><span class="ei">⭐</span><div class="g1"><b>${esc(c.name)}</b><small>${c.items.length} Zutaten · ${fmt(comboKcal(c))} kcal${c.meal?' · '+mealName(c.meal):''}</small></div><button class="sm" data-a="delc" data-id="${c.id}" aria-label="Kombi löschen">×</button></div>`).join('')}</div>`;
 const tf=UI.tf||'all',nb=S.t.filter(t=>!t.bc).length,L=[...S.t].sort(byName).filter(t=>tf==='all'||(tf==='nobc'?!t.bc:!!t.bc));
- h+=`<div class="sec">Lebensmittel</div><button class="btn" data-a="dups" style="margin-top:6px">Doppelte suchen (${dupGroups().length})</button><div class="chips"><button class="btn${tf==='all'?' on':''}" data-a="tf" data-v="all">Alle ${S.t.length}</button><button class="btn${tf==='nobc'?' on':''}" data-a="tf" data-v="nobc">Ohne Barcode ${nb}</button><button class="btn${tf==='bc'?' on':''}" data-a="tf" data-v="bc">Mit Barcode ${S.t.length-nb}</button></div><div class="card" style="margin-top:6px">`;
+ h+=`<div class="sec">Lebensmittel</div><button class="btn" data-a="dups" style="margin-top:6px">Doppelte suchen (${dupGroups().length})</button>${tf==='bc'&&DB&&USER&&USER.email===OWNER_EMAIL&&S.t.some(t=>t.bc&&t.v===2)?`<button class="btn pri" data-a="shareall">🌐 Alle ${S.t.filter(t=>t.bc&&t.v===2).length} mit Barcode in die gemeinsame Liste legen</button>`:''}<div class="chips"><button class="btn${tf==='all'?' on':''}" data-a="tf" data-v="all">Alle ${S.t.length}</button><button class="btn${tf==='nobc'?' on':''}" data-a="tf" data-v="nobc">Ohne Barcode ${nb}</button><button class="btn${tf==='bc'?' on':''}" data-a="tf" data-v="bc">Mit Barcode ${S.t.length-nb}</button></div><div class="card" style="margin-top:6px">`;
  h+=L.length?L.map(t=>`<div class="row"><span class="ei">${esc(t.ic||'🍽️')}</span><div class="g1"><b>${esc(short(t.name))}</b><small>${mac(t)}${t.bc?'':' · <i>kein Barcode</i>'}</small></div><button class="sm" data-a="edtpl" data-id="${t.id}" aria-label="Bearbeiten">✎</button><button class="sm" data-a="deltpl" data-id="${t.id}" aria-label="Löschen">×</button></div>`).join(''):'<p class="mu">Keine Vorlagen in dieser Ansicht.</p>';
  return h+'</div>'}
 
@@ -706,6 +706,7 @@ function act(a,d,b){
  else if(a==='savecmb'){const es=(L[day]||[]).filter(e=>e.meal===sheet.meal),c={id:uid(),name:$('#cn').value.trim()||'Kombi',meal:sheet.meal,items:es.map(e=>{const t=tplByName(e.name);const ub=e.u||(t&&t.og)||0;return{t:t?t.id:'',name:e.name,ic:entIc(e),f:(t&&t.v===2&&ub)?r3(e.f*ub/100):e.f,n:e.n}})};if(c.items.length){S.c.push(c);S.c.sort(byName);touch('c:'+c.id)}sheet=null}
  else if(a==='delc'){S.c=S.c.filter(c=>c.id!==d.id);touch('c:'+d.id)}
  else if(a==='saveentry'){const r=readForm(),f=(num($('#pf').value)||100)/100;let t={id:uid(),...r};if($('#st').checked){S.t.push(t);touch('t:'+t.id)}addEntry(day,sheet.meal,t,f);sheet=null}
+ else if(a==='shareall'){const ts=S.t.filter(t=>t.bc&&t.v===2);if(DB&&ts.length){NOTE='Lege '+ts.length+' Vorlagen in die gemeinsame Liste …';render();(async()=>{try{for(let i=0;i<ts.length;i+=400){const b=DB.batch();ts.slice(i,i+400).forEach(t=>b.set(DB.collection('shared').doc(t.id),cl(t)));await b.commit()}NOTE=ts.length+' Vorlagen mit Barcode sind jetzt in der gemeinsamen Liste.'}catch(e){NOTE='Das hat nicht geklappt (Rechte prüfen oder später nochmal versuchen).'}render()})()}return}
  else if(a==='toshared'){const t=S.t.find(x=>x.id===sheet.tid);if(t&&DB){const o=cl(t);DB.collection('shared').doc(t.id).set(o).then(()=>{msg='In die gemeinsame Liste gelegt.';render()}).catch(()=>{msg='Das hat nicht geklappt (Rechte prüfen).';render()})}return}
  else if(a==='signin'){AUTHMSG='';const au=firebase.auth();au.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{AUTHMSG=e&&e.code==='auth/popup-closed-by-user'?'Anmeldung abgebrochen.':'Anmeldung fehlgeschlagen ('+((e&&e.code)||'Fehler')+').';render()});return}
  else if(a==='signout'){if(firebase&&firebase.auth)firebase.auth().signOut();return}
