@@ -175,7 +175,7 @@ const PL=[['Push',['Bankdrücken (Kurzhantel, flach)','Schrägbankdrücken (Kurz
 /* ---------- Konfiguration (Firebase) ---------- */
 const FBC=window.FB_CONFIG||{apiKey:"AIzaSyDPXia7QRjHKR9qMzth3Vu0wdUebh1I5rY",authDomain:"ernaehrungstracker-dde5e.firebaseapp.com",projectId:"ernaehrungstracker-dde5e",storageBucket:"ernaehrungstracker-dde5e.firebasestorage.app",messagingSenderId:"37442657148",appId:"1:37442657148:web:d88341160d1403ae8ca2f9"};
 const OWNER_EMAIL="davidval.murr@gmail.com";
-let USER=null,AUTHMSG='',SRI=null,NOCAM=false,EDITV=0,CFA=null;const VER={},SNO={};
+let USER=null,AUTHMSG='',SRI=null,NOCAM=false,EDITV=0,CFA=null,TMR=null;const VER={},SNO={};
 
 /* ---------- Speicher ---------- */
 const co=n=>BASE.collection(n);
@@ -217,7 +217,7 @@ async function loadFor(){
   if(tab==='x'){if(await ensureX(addDays(td,-180),td))ch=true;if(await ensureX(day,day))ch=true}
   else if(tab==='today'){if(hv==='w'){const s=wk0(day);if(await ensureL(addDays(s,-7),addDays(s,6)))ch=true;if(await ensureX(s,addDays(s,6)))ch=true}else if(await ensureL(day,day))ch=true}
   if(tab==='p'&&await ensureL(addDays(td,-150),td))ch=true;
-  if(ch)render()}catch(e){}}
+  const af=document.activeElement;if(ch&&!(af&&/INPUT|TEXTAREA|SELECT/.test(af.tagName)))render()}catch(e){}}
 function seed(){
  if(!S.sf){FOODS.forEach(f=>{if(!S.t.some(t=>t.name===f[0])){const n={};N.forEach((k,i)=>n[k[0]]=Math.round(f[3][i]*f[2])/100);S.t.push({id:uid(),name:f[0],al:f[1],g:f[2],ic:f[4],n})}});S.sf=1}
  if(!S.se){S.e=EX.slice();PL.forEach(p=>S.pl.push({id:uid(),name:p[0],ex:p[1].slice()}));S.se=1}
@@ -646,14 +646,18 @@ function tmTick(){const r=Math.max(0,Math.ceil((TM.end-Date.now())/1e3)),t=$('#t
  if(r<=0&&!TM.done){TM.done=true;clearInterval(TM.iv);beep();try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}}
 function tmStart(sec){TM.tot=sec;TM.end=Date.now()+sec*1e3;TM.done=false;const el=$('#timer');el.hidden=false;
  el.innerHTML='<div class="tmb"><div class="tmi" id="tmp"></div></div><div class="tmr"><b id="tmt"></b><span><button class="ib" data-a="tmadd" data-s="-15">−15</button><button class="ib" data-a="tmadd" data-s="15">+15</button><button class="ib" data-a="tmstop" aria-label="Timer beenden">✕</button></span></div>';
- ctxInit();tmTick();clearInterval(TM.iv);TM.iv=setInterval(tmTick,250)}
-function tmStop(){clearInterval(TM.iv);TM.done=true;const el=$('#timer');el.hidden=true;el.innerHTML=''}
+ ctxInit();tmTick();clearInterval(TM.iv);TM.iv=setInterval(tmTick,250);viewSave()}
+function tmStop(){clearInterval(TM.iv);TM.done=true;viewSave();const el=$('#timer');el.hidden=true;el.innerHTML=''}
 
 /* ---------- Rendern & Aktionen ---------- */
+const VK='ft_view';
+function viewSave(){try{if(mode==='auth'||mode==='load')return;localStorage.setItem(VK,JSON.stringify({tab,day,hv,t:Date.now(),tm:(typeof TM!=='undefined'&&TM&&!TM.done)?{e:TM.end,s:TM.tot}:null}))}catch(e){}}
+function viewRestore(){try{const o=JSON.parse(localStorage.getItem(VK)||'null');if(!o||Date.now()-o.t>3*36e5)return;if(['today','x','tpl','w','p'].includes(o.tab))tab=o.tab;if(o.hv==='w'||o.hv==='d')hv=o.hv;if(/^\d{4}-\d\d-\d\d$/.test(o.day))day=o.day;TMR=o.tm||null}catch(e){}}
 function render(){
+ viewSave();
  $('#app').innerHTML=mode==='auth'?authView():mode==='load'?stRow()+'<div class="card">Lade deine Daten …</div>':{today:vToday,x:vX,tpl:vTpl,w:vW,p:vP}[tab]();
  $('#sheet').innerHTML=sheet&&mode!=='load'&&mode!=='auth'?vSheet():'';
- document.querySelectorAll('.tb button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));if(document.body&&document.body.classList)document.body.classList.toggle('nodelx',S.p.delx===0);const nb=document.querySelector('.tb');if(nb)nb.style.display=mode==='auth'?'none':''}
+ document.querySelectorAll('.tb button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));if(document.body&&document.body.classList)document.body.classList.toggle('nodelx',S.p.delx===0);document.querySelectorAll('#app input[inputmode],#sheet input[inputmode]').forEach(i=>{i.setAttribute('autocomplete','off');i.setAttribute('autocorrect','off');i.setAttribute('spellcheck','false');i.setAttribute('enterkeyhint','done')});const nb=document.querySelector('.tb');if(nb)nb.style.display=mode==='auth'?'none':''}
 const DELS={del:'Diesen Eintrag löschen?',delc:'Diese Kombi löschen?',deltpl:'Diese Vorlage löschen?',wdel:'Diesen Gewichtseintrag löschen?',delwo:'Die ganze Einheit mit allen Sätzen löschen?',delex:'Diese Übung mit allen Sätzen entfernen?',delpl:'Diese gespeicherte Einheit löschen?'};
 function act(a,d,b){
  const L=S.l;
@@ -752,7 +756,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeo
 /* ---------- Start ---------- */
 const authView=()=>`<div class="card" style="margin-top:48px;text-align:center"><h2>Ernährungstracker</h2><p class="mu">Melde dich mit Google an. Deine Daten bleiben privat und sind auf jedem Gerät da.</p><button class="btn pri" data-a="signin">Mit Google anmelden</button><small style="display:block;margin-top:8px">${esc(AUTHMSG)}</small></div>`;
 async function boot(){
- render();
+ try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
+ viewRestore();render();
+ if(TMR&&TMR.e>Date.now()+1000){tmStart((TMR.e-Date.now())/1e3);TM.tot=TMR.s||TM.tot}
  if(!window.firebase||!FBC.apiKey||FBC.apiKey.indexOf('HIER')===0){localFallback('Firebase ist noch nicht eingerichtet. Die Daten bleiben nur auf diesem Gerät.');render();return}
  try{firebase.initializeApp(FBC);DB=firebase.firestore();try{await DB.enablePersistence({synchronizeTabs:true})}catch(e){}}
  catch(e){localFallback('Der Speicher konnte nicht gestartet werden. Die Daten bleiben nur auf diesem Gerät.');render();return}
