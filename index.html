@@ -528,6 +528,7 @@ async function scaleImg(f){try{const bm=await createImageBitmap(f),k=Math.min(1,
 async function readBarcode(f){
  try{if(window.BarcodeDetector){const bm=await createImageBitmap(f),d=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']}),r=await d.detect(bm);if(r&&r[0]&&r[0].rawValue)return r[0].rawValue}}catch(e){}
  try{if(SM&&SM.limits){const L=await SM.limits();if(L&&L.images){const b=await scaleImg(f),o=await SM.json('Das Bild zeigt eine Produktverpackung mit Strichcode. Lies die Ziffern unter dem Strichcode ab (EAN-13, EAN-8 oder UPC). Antworte nur mit JSON: {"code":"Ziffern ohne Leerzeichen"} oder {"code":""}, falls nicht lesbar.',{images:[b],modelTier:'quick',cache:false}),c=String((o&&o.code)||'').replace(/\D/g,'');if(c.length>=8&&c.length<=14)return c}}}catch(e){}
+ try{const z=await zxFromBlob(f);if(z)return z}catch(e){}
  return null}
 async function onBcFile(f){
  const set=t=>{const e=$('#bcs');if(e)e.textContent=t;bcmsg=t};
@@ -541,17 +542,29 @@ function useCode(c,add){
  if(n){set('Barcode '+c+': '+n+(n===1?' Vorlage gefunden.':' Vorlagen gefunden.'))}
  else{bcmsg='';const e=$('#bcs');if(e)e.innerHTML='Keine Vorlage mit '+esc(c)+'. <button class="lnk" data-a="bcnew" data-c="'+esc(c)+'">Neue Vorlage mit diesem Barcode anlegen</button>'}}
 
-let SCS=null,SCT=null;
+let SCS=null,SCT=null,ZXL=null,ZXH=null;
+const ZXU=['https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js','https://unpkg.com/@zxing/library@0.21.3'];
+function loadZX(){if(window.ZXing)return Promise.resolve();if(ZXL)return ZXL;
+ const one=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=()=>window.ZXing?ok():no();e.onerror=no;document.head.appendChild(e)});
+ ZXL=(async()=>{for(const u of ZXU){try{await one(u);return}catch(e){}}ZXL=null;throw new Error('zx')})();return ZXL}
+function zxDecode(cv){try{const Z=window.ZXing;if(!Z)return null;if(!ZXH){ZXH=new Map();ZXH.set(Z.DecodeHintType.TRY_HARDER,true);ZXH.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E])}
+ const id=cv.getContext('2d').getImageData(0,0,cv.width,cv.height),src=new Z.RGBLuminanceSource(new Uint8ClampedArray(id.data),cv.width,cv.height),bm=new Z.BinaryBitmap(new Z.HybridBinarizer(src));
+ const t=new Z.MultiFormatReader().decode(bm,ZXH).getText();return /^\d{8,14}$/.test(t)?t:null}catch(e){return null}}
+async function zxFromBlob(f){try{await loadZX();const bm=await createImageBitmap(f);const k=Math.min(1,1280/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);return zxDecode(cv)}catch(e){return null}}
 function scanStop(){clearInterval(SCT);SCT=null;if(SCS){SCS.getTracks().forEach(t=>t.stop());SCS=null}const e=document.getElementById('scan');if(e)e.remove()}
 async function scanStart(){
  const pick=()=>{const f=$('#bcf');if(f){f.value='';f.click()}};
- if(NOCAM||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.BarcodeDetector)){pick();return}
+ if(NOCAM||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){pick();return}
  const add=sheet&&sheet.m==='add';
  const ov=document.createElement('div');ov.id='scan';ov.innerHTML='<video playsinline muted></video><div class="fr"></div><div class="tx">Halte den Strichcode in den Rahmen</div><button data-a="scanx">Abbrechen</button>';document.body.appendChild(ov);
  try{SCS=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
   const v=ov.querySelector('video');v.srcObject=SCS;await v.play();
-  const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});let bz=false;
-  SCT=setInterval(async()=>{if(bz)return;bz=true;try{const r=await det.detect(v);if(r&&r[0]&&r[0].rawValue){const c=r[0].rawValue;scanStop();try{if(navigator.vibrate)navigator.vibrate(80)}catch(e){}useCode(c,add)}}catch(e){}bz=false},250)}
+  let det=null;if(window.BarcodeDetector){det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']})}else{await loadZX()}
+  const cv=document.createElement('canvas');let bz=false;
+  SCT=setInterval(async()=>{if(bz)return;bz=true;try{let c=null;
+    if(det){const r=await det.detect(v);if(r&&r[0])c=r[0].rawValue}
+    else if(v.videoWidth){const k=Math.min(1,960/v.videoWidth);cv.width=Math.round(v.videoWidth*k);cv.height=Math.round(v.videoHeight*k);cv.getContext('2d',{willReadFrequently:true}).drawImage(v,0,0,cv.width,cv.height);c=zxDecode(cv)}
+    if(c){scanStop();try{if(navigator.vibrate)navigator.vibrate(80)}catch(e){}useCode(c,add)}}catch(e){}bz=false},det?250:350)}
  catch(e){scanStop();NOCAM=true;const t='Kamera nicht verfügbar oder nicht erlaubt. Tippe nochmal auf 📷, dann kannst du ein Foto machen.';if(add){const el=$('#bcs');if(el)el.textContent=t;bcmsg=t}else{const el=$('#fb');if(el)el.placeholder='Kamera nicht erlaubt, Foto nutzen'}}}
 
 /* ---------- Spracheingabe Training ---------- */
