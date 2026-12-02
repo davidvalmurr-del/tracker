@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ernährungstracker</title>
-<meta name="theme-color" content="#14867a">
+<meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0e1620" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -147,7 +147,7 @@ const blank=()=>({p:{...P0},w:{},l:{},t:[],c:[],x:{},e:[],pl:[],sf:0,se:0,sh:[]}
 function norm(o){const s=blank();if(o&&typeof o==='object')Object.keys(o).forEach(k=>{if(k in s)s[k]=o[k]});s.p=Object.assign({},P0,o&&o.p);['w','l','x'].forEach(k=>{if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={}});['t','c','e','pl'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});return s}
 let UI={};try{UI=JSON.parse(localStorage.getItem(UIK))||{}}catch(e){}UI.coll=UI.coll||{};
 const uiSave=()=>{try{localStorage.setItem(UIK,JSON.stringify(UI))}catch(e){}};
-function applyTheme(){const r=document.documentElement;if(!r||!r.setAttribute)return;if(UI.theme==='light'||UI.theme==='dark')r.setAttribute('data-theme',UI.theme);else r.removeAttribute('data-theme')}
+function applyTheme(){const r=document.documentElement;if(!r||!r.setAttribute)return;if(UI.theme==='light'||UI.theme==='dark')r.setAttribute('data-theme',UI.theme);else r.removeAttribute('data-theme');try{const bg=UI.theme==='light'?'#f3f5f8':UI.theme==='dark'?'#0e1620':null;document.querySelectorAll('meta[name=theme-color]').forEach(m=>{m.setAttribute('content',bg||(/dark/.test(m.media)?'#0e1620':'#f3f5f8'))})}catch(e){}}
 applyTheme();
 
 let S=blank(),mode='load',DB=null,BASE=null,SM=null,DC=null,LT=0;
